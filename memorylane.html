@@ -1,0 +1,1995 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MemoryLane — Preserve the voices you never want to forget</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #F5F2EC;
+    --bg-warm: #EFEBE2;
+    --bg-dark: #1A1A14;
+    --bg-card: #FDFAF5;
+    --text: #1C1C18;
+    --text-muted: #6B6860;
+    --text-light: #9A9890;
+    --accent: #3D5A3E;
+    --accent-light: #5A7E5B;
+    --accent-pale: #E8F0E8;
+    --border: rgba(0,0,0,0.08);
+    --border-med: rgba(0,0,0,0.12);
+    --serif: 'Cormorant Garamond', Georgia, serif;
+    --sans: 'DM Sans', system-ui, sans-serif;
+  }
+
+  html { scroll-behavior: smooth; font-size: 16px; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-weight: 300;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* ─── NAV ─────────────────────────────── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    padding: 0 2rem;
+    height: 64px;
+    display: flex; align-items: center; justify-content: space-between;
+    transition: background 0.4s, backdrop-filter 0.4s, border-color 0.4s;
+  }
+  nav.scrolled {
+    background: rgba(245, 242, 236, 0.88);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-logo {
+    font-family: var(--serif);
+    font-size: 1.4rem;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    color: var(--text);
+    text-decoration: none;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .nav-logo-dot {
+    width: 8px; height: 8px;
+    background: var(--accent);
+    border-radius: 50%;
+  }
+  .nav-links {
+    display: flex; align-items: center; gap: 2rem;
+    list-style: none;
+  }
+  .nav-links a {
+    color: var(--text-muted);
+    text-decoration: none;
+    font-size: 0.875rem;
+    font-weight: 400;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--text); }
+  .nav-cta {
+    background: var(--text);
+    color: var(--bg) !important;
+    padding: 0.5rem 1.25rem;
+    border-radius: 100px;
+    font-size: 0.875rem !important;
+    font-weight: 400 !important;
+    transition: background 0.2s, transform 0.2s !important;
+  }
+  .nav-cta:hover { background: var(--accent) !important; transform: translateY(-1px); }
+
+  /* ─── HERO ─────────────────────────────── */
+  .hero {
+    min-height: 100vh;
+    padding: 120px 2rem 80px;
+    display: flex; flex-direction: column; align-items: center;
+    text-align: center;
+    position: relative; overflow: hidden;
+  }
+  .hero-glow {
+    position: absolute;
+    width: 700px; height: 700px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(61,90,62,0.08) 0%, transparent 70%);
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-med);
+    padding: 6px 16px;
+    border-radius: 100px;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    margin-bottom: 2.5rem;
+    animation: fadeSlideUp 0.6s ease both;
+  }
+  .hero-badge-dot {
+    width: 6px; height: 6px;
+    background: var(--accent);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.8); }
+  }
+  .hero h1 {
+    font-family: var(--serif);
+    font-size: clamp(3rem, 7vw, 6.5rem);
+    font-weight: 400;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    max-width: 900px;
+    margin-bottom: 1.5rem;
+    animation: fadeSlideUp 0.6s 0.1s ease both;
+  }
+  .hero h1 em {
+    font-style: italic;
+    color: var(--accent);
+  }
+  .hero-sub {
+    font-size: 1.125rem;
+    color: var(--text-muted);
+    max-width: 520px;
+    line-height: 1.7;
+    margin-bottom: 2.5rem;
+    font-weight: 300;
+    animation: fadeSlideUp 0.6s 0.2s ease both;
+  }
+  .hero-actions {
+    display: flex; align-items: center; gap: 1rem;
+    animation: fadeSlideUp 0.6s 0.3s ease both;
+    flex-wrap: wrap; justify-content: center;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+    padding: 0.875rem 2rem;
+    border-radius: 100px;
+    font-family: var(--sans);
+    font-size: 0.9375rem;
+    font-weight: 400;
+    border: none;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex; align-items: center; gap: 8px;
+    transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 4px 24px rgba(61,90,62,0.25);
+  }
+  .btn-primary:hover {
+    background: var(--accent-light);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 32px rgba(61,90,62,0.3);
+  }
+  .btn-secondary {
+    background: transparent;
+    color: var(--text);
+    padding: 0.875rem 1.75rem;
+    border-radius: 100px;
+    font-family: var(--sans);
+    font-size: 0.9375rem;
+    font-weight: 400;
+    border: 1px solid var(--border-med);
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex; align-items: center; gap: 8px;
+    transition: border-color 0.2s, transform 0.2s, background 0.2s;
+  }
+  .btn-secondary:hover {
+    border-color: var(--text-muted);
+    background: rgba(0,0,0,0.03);
+    transform: translateY(-2px);
+  }
+  .play-icon {
+    width: 18px; height: 18px;
+    background: var(--text);
+    border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .play-icon::after {
+    content: '';
+    border-style: solid;
+    border-width: 4px 0 4px 7px;
+    border-color: transparent transparent transparent var(--bg);
+    margin-left: 1px;
+  }
+
+  /* ─── PHONE MOCKUP ─────────────────────── */
+  .hero-device {
+    margin-top: 5rem;
+    position: relative;
+    animation: fadeSlideUp 0.8s 0.4s ease both;
+    width: 100%;
+    max-width: 900px;
+  }
+  .device-frame {
+    width: 280px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 2;
+  }
+  .phone-outer {
+    background: #1C1C1C;
+    border-radius: 44px;
+    padding: 14px;
+    box-shadow:
+      0 0 0 1px rgba(255,255,255,0.1),
+      0 40px 80px rgba(0,0,0,0.25),
+      0 20px 40px rgba(0,0,0,0.15);
+    animation: float 6s ease-in-out infinite;
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-12px); }
+  }
+  .phone-screen {
+    background-color: #ECE5DD;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='%23000' fill-opacity='0.04'%3E%3Ccircle cx='9' cy='12' r='1.5'/%3E%3Ccircle cx='38' cy='44' r='1.2'/%3E%3Ccircle cx='58' cy='18' r='1'/%3E%3Ccircle cx='24' cy='58' r='1.3'/%3E%3Cpath d='M48 8h2v2h-2zM14 36h2v2h-2zM52 62h2v2h-2z'/%3E%3C/g%3E%3C/svg%3E");
+    background-size: 72px 72px;
+    border-radius: 32px;
+    overflow: hidden;
+    aspect-ratio: 9/19.5;
+    position: relative;
+    box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.08);
+  }
+  .phone-notch {
+    position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
+    width: 90px; height: 26px;
+    background: #1C1C1C;
+    border-radius: 100px;
+    z-index: 3;
+  }
+  .phone-ui {
+    padding: 50px 12px 16px;
+    height: 100%;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .phone-header {
+    text-align: center;
+    margin-left: -12px;
+    margin-right: -12px;
+    margin-top: -4px;
+    padding: 10px 12px 12px;
+    background: #008069;
+    border-bottom: none;
+    box-shadow: 0 1px 0 rgba(0, 0, 0, 0.08);
+  }
+  .phone-header-title {
+    font-family: var(--serif);
+    font-size: 1rem;
+    color: #fff;
+    font-weight: 400;
+  }
+  .phone-header-sub {
+    font-size: 0.65rem;
+    color: rgba(255, 255, 255, 0.75);
+    margin-top: 2px;
+  }
+  .memory-card {
+    background: #fff;
+    border: 1px solid rgba(0, 0, 0, 0.06);
+    border-radius: 14px;
+    padding: 10px 12px;
+    display: flex; align-items: flex-start; gap: 8px;
+    box-shadow: 0 1px 0.5px rgba(0, 0, 0, 0.13), 0 1px 3px rgba(0, 0, 0, 0.06);
+  }
+  .mem-avatar {
+    width: 28px; height: 28px; min-width: 28px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.6rem;
+    font-weight: 500;
+    color: #fff;
+  }
+  .mem-avatar.green { background: rgba(61,90,62,0.8); }
+  .mem-avatar.warm { background: rgba(160,100,60,0.7); }
+  .mem-avatar.blue { background: rgba(60,90,140,0.7); }
+  .mem-content { flex: 1; min-width: 0; }
+  .mem-name {
+    font-size: 0.6rem;
+    color: #667781;
+    margin-bottom: 2px;
+  }
+  .mem-text {
+    font-size: 0.65rem;
+    color: #111B21;
+    line-height: 1.4;
+    font-family: var(--serif);
+    font-style: italic;
+  }
+  .mem-time {
+    font-size: 0.55rem;
+    color: #667781;
+    margin-top: 3px;
+  }
+  .waveform {
+    background: #D9FDD3;
+    border: 1px solid rgba(7, 94, 84, 0.22);
+    border-radius: 10px;
+    padding: 8px 10px;
+    display: flex; align-items: center; gap: 6px;
+    box-shadow: 0 1px 0.5px rgba(0, 0, 0, 0.1);
+    align-self: flex-end;
+    max-width: 100%;
+  }
+  .wave-icon {
+    width: 22px; height: 22px; min-width: 22px;
+    background: var(--accent);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .wave-icon::after {
+    content: '';
+    border-style: solid;
+    border-width: 4px 0 4px 6px;
+    border-color: transparent transparent transparent #fff;
+    margin-left: 1px;
+  }
+  .wave-bars {
+    display: flex; align-items: center; gap: 1.5px; flex: 1;
+  }
+  .wave-bar {
+    width: 2px;
+    background: #3D5A3E;
+    border-radius: 1px;
+    animation: wavebar 1.2s ease-in-out infinite;
+    opacity: 0.75;
+  }
+  @keyframes wavebar {
+    0%, 100% { transform: scaleY(1); }
+    50% { transform: scaleY(0.3); }
+  }
+  .wave-dur {
+    font-size: 0.6rem;
+    color: #3D4F45;
+  }
+  /* Floating cards around device */
+  .float-card {
+    position: absolute;
+    background: var(--bg-card);
+    border: 1px solid var(--border-med);
+    border-radius: 16px;
+    padding: 12px 16px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.08);
+    font-size: 0.8rem;
+    z-index: 3;
+  }
+  .float-card-1 {
+    left: -20px; top: 80px;
+    animation: floatCard1 7s ease-in-out infinite;
+  }
+  .float-card-2 {
+    right: -20px; top: 140px;
+    animation: floatCard2 8s ease-in-out infinite;
+  }
+  .float-card-3 {
+    left: 10px; bottom: 60px;
+    animation: floatCard1 9s 1s ease-in-out infinite;
+  }
+  @keyframes floatCard1 {
+    0%, 100% { transform: translateY(0) rotate(-1deg); }
+    50% { transform: translateY(-8px) rotate(0deg); }
+  }
+  @keyframes floatCard2 {
+    0%, 100% { transform: translateY(0) rotate(1deg); }
+    50% { transform: translateY(-10px) rotate(0deg); }
+  }
+  .float-icon {
+    font-size: 1.2rem; margin-bottom: 4px;
+  }
+  .float-label {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    font-weight: 400;
+  }
+  .float-value {
+    font-size: 1.1rem;
+    font-family: var(--serif);
+    font-weight: 500;
+    color: var(--text);
+  }
+  .float-tag {
+    display: inline-block;
+    background: var(--accent-pale);
+    color: var(--accent);
+    font-size: 0.65rem;
+    padding: 2px 8px;
+    border-radius: 100px;
+    margin-top: 2px;
+  }
+
+  /* ─── SECTION BASE ─────────────────────── */
+  section { padding: 7rem 2rem; }
+  .container { max-width: 1100px; margin: 0 auto; }
+  .section-tag {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 1.25rem;
+  }
+  .section-tag::before {
+    content: '';
+    width: 20px; height: 1px;
+    background: var(--accent);
+  }
+  .section-title {
+    font-family: var(--serif);
+    font-size: clamp(2rem, 4vw, 3.5rem);
+    font-weight: 400;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    max-width: 700px;
+  }
+  .section-title em { font-style: italic; color: var(--accent); }
+  .section-sub {
+    font-size: 1rem;
+    color: var(--text-muted);
+    max-width: 540px;
+    margin-top: 1rem;
+    line-height: 1.7;
+  }
+
+  /* ─── WHY SECTION ────────────────────────── */
+  .why {
+    background: var(--bg-card);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+  .why-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5rem;
+    align-items: center;
+    margin-top: 4rem;
+  }
+  .why-stat-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    overflow: hidden;
+  }
+  .why-stat {
+    background: var(--bg-card);
+    padding: 2rem;
+  }
+  .why-stat-num {
+    font-family: var(--serif);
+    font-size: 3rem;
+    font-weight: 400;
+    color: var(--text);
+    line-height: 1;
+    letter-spacing: -0.03em;
+  }
+  .why-stat-label {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-top: 6px;
+  }
+  .why-points { display: flex; flex-direction: column; gap: 1.5rem; }
+  .why-point {
+    display: flex; gap: 1rem;
+    align-items: flex-start;
+  }
+  .why-point-icon {
+    width: 36px; height: 36px; min-width: 36px;
+    background: var(--accent-pale);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    margin-top: 2px;
+  }
+  .why-point-icon svg { width: 16px; height: 16px; stroke: var(--accent); }
+  .why-point h4 {
+    font-size: 0.9375rem;
+    font-weight: 500;
+    margin-bottom: 4px;
+  }
+  .why-point p {
+    font-size: 0.875rem;
+    color: var(--text-muted);
+    line-height: 1.6;
+  }
+
+  /* ─── HOW IT WORKS ──────────────────────── */
+  .how {
+    text-align: center;
+  }
+  .how-steps {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.5rem;
+    margin-top: 4rem;
+    position: relative;
+  }
+  .how-steps::before {
+    content: '';
+    position: absolute;
+    top: 28px; left: 15%; right: 15%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border-med), var(--border-med), transparent);
+  }
+  .how-step {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 2rem 1.5rem;
+    text-align: center;
+    transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s;
+    position: relative;
+  }
+  .how-step:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.07);
+    border-color: var(--border-med);
+  }
+  .how-step-num {
+    width: 56px; height: 56px;
+    background: var(--bg);
+    border: 1px solid var(--border-med);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 1.25rem;
+    position: relative; z-index: 1;
+  }
+  .how-step-num svg {
+    width: 22px; height: 22px;
+    stroke: var(--accent);
+    fill: none;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .how-step h3 {
+    font-size: 1rem;
+    font-weight: 500;
+    margin-bottom: 0.5rem;
+  }
+  .how-step p {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    line-height: 1.6;
+  }
+
+  /* ─── FEATURES ──────────────────────────── */
+  .features { background: var(--bg-warm); }
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.25rem;
+    margin-top: 4rem;
+  }
+  .feature-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 1.75rem;
+    transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s;
+  }
+  .feature-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 16px 40px rgba(0,0,0,0.06);
+    border-color: rgba(61,90,62,0.2);
+  }
+  .feature-icon {
+    width: 44px; height: 44px;
+    background: var(--accent-pale);
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 1.25rem;
+  }
+  .feature-icon svg {
+    width: 20px; height: 20px;
+    stroke: var(--accent);
+    fill: none;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .feature-card h3 {
+    font-size: 1rem;
+    font-weight: 500;
+    margin-bottom: 0.5rem;
+  }
+  .feature-card p {
+    font-size: 0.875rem;
+    color: var(--text-muted);
+    line-height: 1.65;
+  }
+  .feature-card.featured {
+    background: var(--accent);
+    border-color: transparent;
+    color: #fff;
+  }
+  .feature-card.featured .feature-icon {
+    background: rgba(255,255,255,0.15);
+  }
+  .feature-card.featured .feature-icon svg { stroke: #fff; }
+  .feature-card.featured h3 { color: #fff; }
+  .feature-card.featured p { color: rgba(255,255,255,0.7); }
+
+  /* ─── SHOWCASE ──────────────────────────── */
+  .showcase {
+    background: var(--bg-dark);
+    color: #fff;
+    overflow: hidden;
+  }
+  .showcase .section-tag { color: rgba(255,255,255,0.5); }
+  .showcase .section-tag::before { background: rgba(255,255,255,0.3); }
+  .showcase .section-title { color: #fff; }
+  .showcase .section-title em { color: rgba(255,255,255,0.5); }
+  .showcase .section-sub { color: rgba(255,255,255,0.5); }
+  .showcase-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5rem;
+    align-items: center;
+    margin-top: 5rem;
+  }
+  .timeline-ui {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 24px;
+    padding: 2rem;
+    position: relative;
+  }
+  .timeline-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+  .timeline-title-text {
+    font-family: var(--serif);
+    font-size: 1.1rem;
+    color: rgba(255,255,255,0.9);
+    font-weight: 400;
+  }
+  .tl-badge {
+    background: rgba(61,90,62,0.3);
+    color: rgba(150,200,150,0.9);
+    font-size: 0.7rem;
+    padding: 3px 10px;
+    border-radius: 100px;
+  }
+  .tl-entry {
+    display: flex; gap: 1rem; align-items: flex-start;
+    margin-bottom: 1.25rem;
+    position: relative;
+  }
+  .tl-line {
+    position: absolute;
+    left: 15px; top: 36px; bottom: -1.25rem;
+    width: 1px;
+    background: rgba(255,255,255,0.06);
+  }
+  .tl-dot {
+    width: 32px; height: 32px; min-width: 32px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.65rem;
+    font-weight: 500;
+    position: relative; z-index: 1;
+    color: #fff;
+  }
+  .tl-dot.g { background: rgba(61,90,62,0.8); }
+  .tl-dot.w { background: rgba(160,90,40,0.7); }
+  .tl-dot.b { background: rgba(40,80,150,0.7); }
+  .tl-content { flex: 1; }
+  .tl-meta {
+    font-size: 0.7rem;
+    color: rgba(255,255,255,0.35);
+    margin-bottom: 3px;
+  }
+  .tl-text {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 0.9rem;
+    color: rgba(255,255,255,0.8);
+    line-height: 1.5;
+  }
+  .tl-type {
+    display: inline-block;
+    background: rgba(255,255,255,0.06);
+    color: rgba(255,255,255,0.4);
+    font-size: 0.6rem;
+    padding: 2px 8px;
+    border-radius: 100px;
+    margin-top: 4px;
+  }
+  .showcase-points { display: flex; flex-direction: column; gap: 2rem; }
+  .showcase-point { display: flex; gap: 1.25rem; align-items: flex-start; }
+  .sp-icon {
+    width: 44px; height: 44px; min-width: 44px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    margin-top: 2px;
+  }
+  .sp-icon svg {
+    width: 20px; height: 20px;
+    stroke: rgba(255,255,255,0.7);
+    fill: none; stroke-width: 1.5;
+    stroke-linecap: round; stroke-linejoin: round;
+  }
+  .sp-content h4 {
+    font-size: 1rem;
+    font-weight: 500;
+    color: rgba(255,255,255,0.9);
+    margin-bottom: 4px;
+  }
+  .sp-content p {
+    font-size: 0.875rem;
+    color: rgba(255,255,255,0.4);
+    line-height: 1.6;
+  }
+
+  /* ─── TESTIMONIALS ──────────────────────── */
+  .testimonials {}
+  .testi-header { text-align: center; margin-bottom: 4rem; }
+  .testi-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.25rem;
+  }
+  .testi-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 2rem;
+    transition: transform 0.3s, box-shadow 0.3s;
+  }
+  .testi-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 16px 40px rgba(0,0,0,0.06);
+  }
+  .testi-stars {
+    display: flex; gap: 3px;
+    margin-bottom: 1rem;
+  }
+  .star {
+    width: 12px; height: 12px;
+    background: #D4A853;
+    clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+  }
+  .testi-quote {
+    font-family: var(--serif);
+    font-size: 1rem;
+    font-style: italic;
+    line-height: 1.65;
+    color: var(--text);
+    margin-bottom: 1.5rem;
+  }
+  .testi-author {
+    display: flex; align-items: center; gap: 10px;
+  }
+  .testi-avatar {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: #fff;
+  }
+  .av-g { background: #3D5A3E; }
+  .av-b { background: #4A6B8A; }
+  .av-w { background: #8A5A3E; }
+  .testi-name {
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+  .testi-role {
+    font-size: 0.775rem;
+    color: var(--text-muted);
+  }
+
+  /* ─── PRICING ───────────────────────────── */
+  .pricing { background: var(--bg-warm); }
+  .pricing-header { text-align: center; margin-bottom: 4rem; }
+  .pricing-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.25rem;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+  .pricing-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 2rem;
+    position: relative;
+    transition: transform 0.3s, box-shadow 0.3s;
+  }
+  .pricing-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 20px 48px rgba(0,0,0,0.08);
+  }
+  .pricing-card.popular {
+    border-color: var(--accent);
+    border-width: 1.5px;
+  }
+  .popular-tag {
+    position: absolute; top: -12px; left: 50%; transform: translateX(-50%);
+    background: var(--accent);
+    color: #fff;
+    font-size: 0.7rem;
+    font-weight: 500;
+    padding: 4px 14px;
+    border-radius: 100px;
+    white-space: nowrap;
+  }
+  .pricing-tier {
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 1rem;
+  }
+  .pricing-price {
+    display: flex; align-items: baseline; gap: 4px;
+    margin-bottom: 0.5rem;
+  }
+  .price-num {
+    font-family: var(--serif);
+    font-size: 3rem;
+    font-weight: 400;
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+  .price-per {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+  .pricing-desc {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-bottom: 1.5rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--border);
+    line-height: 1.6;
+  }
+  .pricing-features { list-style: none; margin-bottom: 2rem; }
+  .pricing-features li {
+    display: flex; align-items: flex-start; gap: 8px;
+    font-size: 0.875rem;
+    color: var(--text-muted);
+    padding: 5px 0;
+  }
+  .pricing-features li::before {
+    content: '';
+    width: 14px; height: 14px; min-width: 14px;
+    border: 1.5px solid var(--accent);
+    border-radius: 50%;
+    margin-top: 2px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233D5A3E' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'%3E%3C/polyline%3E%3C/svg%3E") center/9px no-repeat;
+  }
+  .btn-pricing {
+    width: 100%;
+    padding: 0.75rem;
+    border-radius: 100px;
+    font-family: var(--sans);
+    font-size: 0.9rem;
+    font-weight: 400;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+    display: block;
+    text-decoration: none;
+  }
+  .btn-pricing-outline {
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--border-med);
+  }
+  .btn-pricing-outline:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .btn-pricing-filled {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    box-shadow: 0 4px 20px rgba(61,90,62,0.25);
+  }
+  .btn-pricing-filled:hover {
+    background: var(--accent-light);
+    box-shadow: 0 6px 24px rgba(61,90,62,0.3);
+  }
+
+  /* ─── FAQ ───────────────────────────────── */
+  .faq {}
+  .faq-header { text-align: center; margin-bottom: 4rem; }
+  .faq-list {
+    max-width: 680px;
+    margin: 0 auto;
+  }
+  .faq-item {
+    border-bottom: 1px solid var(--border);
+  }
+  .faq-question {
+    width: 100%;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 1.5rem 0;
+    display: flex; align-items: center; justify-content: space-between;
+    font-family: var(--sans);
+    font-size: 0.9375rem;
+    font-weight: 400;
+    color: var(--text);
+    text-align: left;
+  }
+  .faq-chevron {
+    width: 20px; height: 20px;
+    transition: transform 0.3s;
+    stroke: var(--text-muted);
+    fill: none;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    flex-shrink: 0;
+  }
+  .faq-answer {
+    overflow: hidden;
+    max-height: 0;
+    transition: max-height 0.4s ease, padding 0.3s ease;
+  }
+  .faq-answer p {
+    padding-bottom: 1.5rem;
+    font-size: 0.875rem;
+    color: var(--text-muted);
+    line-height: 1.7;
+  }
+  .faq-item.open .faq-chevron { transform: rotate(180deg); }
+  .faq-item.open .faq-answer { max-height: 300px; }
+
+  /* ─── TRUST ─────────────────────────────── */
+  .trust {
+    background: var(--bg-card);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+  .trust-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2rem;
+    margin-top: 3rem;
+  }
+  .trust-item {
+    display: flex; flex-direction: column; align-items: flex-start;
+    gap: 0.75rem;
+  }
+  .trust-icon {
+    width: 40px; height: 40px;
+    background: var(--accent-pale);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .trust-icon svg {
+    width: 18px; height: 18px;
+    stroke: var(--accent);
+    fill: none; stroke-width: 1.5;
+    stroke-linecap: round; stroke-linejoin: round;
+  }
+  .trust-item h4 {
+    font-size: 0.9375rem;
+    font-weight: 500;
+    margin-bottom: 2px;
+  }
+  .trust-item p {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    line-height: 1.6;
+  }
+
+  /* ─── FINAL CTA ─────────────────────────── */
+  .cta-final {
+    background: var(--bg-dark);
+    text-align: center;
+    padding: 8rem 2rem;
+  }
+  .cta-final .section-tag { color: rgba(255,255,255,0.4); }
+  .cta-final .section-tag::before { background: rgba(255,255,255,0.2); }
+  .cta-title {
+    font-family: var(--serif);
+    font-size: clamp(2.5rem, 5vw, 5rem);
+    font-weight: 400;
+    color: #fff;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    max-width: 800px;
+    margin: 0 auto 1.5rem;
+  }
+  .cta-title em { font-style: italic; color: rgba(255,255,255,0.4); }
+  .cta-sub {
+    font-size: 1rem;
+    color: rgba(255,255,255,0.5);
+    max-width: 480px;
+    margin: 0 auto 3rem;
+    line-height: 1.7;
+  }
+  .btn-cta-final {
+    background: #fff;
+    color: var(--bg-dark);
+    padding: 1rem 2.5rem;
+    border-radius: 100px;
+    font-family: var(--sans);
+    font-size: 1rem;
+    font-weight: 400;
+    text-decoration: none;
+    display: inline-flex; align-items: center; gap: 8px;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.3);
+  }
+  .btn-cta-final:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 40px rgba(0,0,0,0.4);
+  }
+  .cta-note {
+    margin-top: 1.5rem;
+    font-size: 0.8rem;
+    color: rgba(255,255,255,0.3);
+  }
+
+  /* ─── FOOTER ─────────────────────────────── */
+  footer {
+    background: var(--bg-dark);
+    border-top: 1px solid rgba(255,255,255,0.06);
+    padding: 4rem 2rem 2.5rem;
+  }
+  .footer-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 3rem;
+    max-width: 1100px;
+    margin: 0 auto 4rem;
+  }
+  .footer-brand {}
+  .footer-logo {
+    font-family: var(--serif);
+    font-size: 1.4rem;
+    font-weight: 400;
+    color: rgba(255,255,255,0.9);
+    display: flex; align-items: center; gap: 8px;
+    margin-bottom: 1rem;
+    text-decoration: none;
+  }
+  .footer-logo-dot {
+    width: 7px; height: 7px;
+    background: var(--accent-light);
+    border-radius: 50%;
+  }
+  .footer-brand p {
+    font-size: 0.85rem;
+    color: rgba(255,255,255,0.35);
+    line-height: 1.7;
+    max-width: 280px;
+  }
+  .footer-col h5 {
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.5);
+    margin-bottom: 1.25rem;
+  }
+  .footer-col ul { list-style: none; }
+  .footer-col ul li { margin-bottom: 0.75rem; }
+  .footer-col ul li a {
+    font-size: 0.875rem;
+    color: rgba(255,255,255,0.35);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  .footer-col ul li a:hover { color: rgba(255,255,255,0.8); }
+  .footer-bottom {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding-top: 2rem;
+    border-top: 1px solid rgba(255,255,255,0.06);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .footer-copy {
+    font-size: 0.8rem;
+    color: rgba(255,255,255,0.2);
+  }
+  .footer-socials {
+    display: flex; gap: 1rem;
+  }
+  .footer-socials a {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.1);
+    display: flex; align-items: center; justify-content: center;
+    text-decoration: none;
+    color: rgba(255,255,255,0.4);
+    font-size: 0.75rem;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .footer-socials a:hover {
+    border-color: rgba(255,255,255,0.3);
+    color: rgba(255,255,255,0.8);
+  }
+
+  /* ─── WAITLIST ──────────────────────────── */
+  .waitlist {
+    background: var(--bg-card);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+  .waitlist-inner {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5rem;
+    align-items: flex-start;
+  }
+  .waitlist-perks {
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+    margin-top: 2rem;
+  }
+  .waitlist-perk {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+  }
+  .wp-dot {
+    width: 6px; height: 6px; min-width: 6px;
+    background: var(--accent);
+    border-radius: 50%;
+  }
+  .waitlist-count {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 2.5rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--border);
+  }
+  .wc-avatars {
+    display: flex;
+  }
+  .wc-av {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    border: 2px solid var(--bg-card);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.7rem;
+    font-weight: 500;
+    color: #fff;
+    margin-left: -8px;
+  }
+  .wc-av:first-child { margin-left: 0; }
+  .wc-text {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+  }
+  .wc-text strong { color: var(--text); font-weight: 500; }
+  .form-card {
+    background: var(--bg);
+    border: 1px solid var(--border-med);
+    border-radius: 24px;
+    overflow: hidden;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.06);
+  }
+  .form-card-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 1rem 1.5rem;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    background: var(--bg-card);
+  }
+  .form-card-dot {
+    width: 8px; height: 8px;
+    background: var(--accent);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+  .form-card iframe {
+    background: transparent;
+  }
+  .form-note {
+    padding: 0.875rem 1.5rem;
+    font-size: 0.775rem;
+    color: var(--text-light);
+    text-align: center;
+    border-top: 1px solid var(--border);
+    background: var(--bg-card);
+  }
+  @media (max-width: 900px) {
+    .waitlist-inner { grid-template-columns: 1fr; gap: 3rem; }
+  }
+
+  /* ─── SCROLL REVEAL ────────────────────── */
+  .reveal {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .reveal-delay-1 { transition-delay: 0.1s; }
+  .reveal-delay-2 { transition-delay: 0.2s; }
+  .reveal-delay-3 { transition-delay: 0.3s; }
+  .reveal-delay-4 { transition-delay: 0.4s; }
+
+  @keyframes fadeSlideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ─── RESPONSIVE ────────────────────────── */
+  @media (max-width: 900px) {
+    .why-grid, .showcase-layout { grid-template-columns: 1fr; gap: 3rem; }
+    .how-steps { grid-template-columns: repeat(2, 1fr); }
+    .how-steps::before { display: none; }
+    .features-grid { grid-template-columns: repeat(2, 1fr); }
+    .testi-grid { grid-template-columns: 1fr; }
+    .pricing-grid { grid-template-columns: 1fr; max-width: 400px; }
+    .trust-grid { grid-template-columns: repeat(2, 1fr); }
+    .footer-grid { grid-template-columns: 1fr 1fr; }
+    .float-card { display: none; }
+    nav .nav-links { display: none; }
+  }
+  @media (max-width: 600px) {
+    .features-grid { grid-template-columns: 1fr; }
+    .trust-grid { grid-template-columns: 1fr 1fr; }
+    .footer-grid { grid-template-columns: 1fr; }
+    .footer-bottom { flex-direction: column; gap: 1rem; text-align: center; }
+    .why-stat-grid { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a href="#" class="nav-logo">
+    <span class="nav-logo-dot"></span>
+    MemoryLane
+  </a>
+  <ul class="nav-links">
+    <li><a href="#how">How it works</a></li>
+    <li><a href="#features">Features</a></li>
+    <li><a href="#pricing">Pricing</a></li>
+    <li><a href="#faq">FAQ</a></li>
+    <li><a href="#waitlist" class="nav-cta">Join Waitlist</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-glow"></div>
+  <div class="hero-badge">
+    <span class="hero-badge-dot"></span>
+    AI-powered voice memory preservation
+  </div>
+  <h1>Preserve the voices you<br>never want <em>to forget.</em></h1>
+  <p class="hero-sub">MemoryLane helps families record, organize, and preserve voice memories privately — with AI-powered storytelling that keeps the people you love alive forever.</p>
+  <div class="hero-actions">
+    <a href="#waitlist" class="btn-primary">
+      Join waitlist
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+    </a>
+    <a href="#how" class="btn-secondary">
+      <span class="play-icon"></span>
+      How It Works
+    </a>
+  </div>
+
+  <div class="hero-device">
+    <!-- Left float -->
+    <div class="float-card float-card-1">
+      <div class="float-label">Memories saved</div>
+      <div class="float-value">247</div>
+      <span class="float-tag">↑ 12 this week</span>
+    </div>
+
+    <div class="device-frame">
+      <div class="phone-outer">
+        <div class="phone-screen">
+          <div class="phone-notch"></div>
+          <div class="phone-ui">
+            <div class="phone-header">
+              <div class="phone-header-title">Family Timeline</div>
+              <div class="phone-header-sub">Johnson Family · 2024</div>
+            </div>
+            <div class="memory-card">
+              <div class="mem-avatar green">MA</div>
+              <div class="mem-content">
+                <div class="mem-name">Grandma Alice · Jan 12</div>
+                <div class="mem-text">"When your grandfather proposed, he was so nervous he dropped the ring twice..."</div>
+                <div class="mem-time">2 min 34 sec · Voice memory</div>
+              </div>
+            </div>
+            <div class="waveform">
+              <div class="wave-icon"></div>
+              <div class="wave-bars">
+                <div class="wave-bar" style="height:8px; animation-delay:0s"></div>
+                <div class="wave-bar" style="height:14px; animation-delay:0.1s"></div>
+                <div class="wave-bar" style="height:6px; animation-delay:0.2s"></div>
+                <div class="wave-bar" style="height:18px; animation-delay:0.3s"></div>
+                <div class="wave-bar" style="height:10px; animation-delay:0.4s"></div>
+                <div class="wave-bar" style="height:16px; animation-delay:0.5s"></div>
+                <div class="wave-bar" style="height:8px; animation-delay:0.6s"></div>
+                <div class="wave-bar" style="height:12px; animation-delay:0.7s"></div>
+                <div class="wave-bar" style="height:20px; animation-delay:0.8s"></div>
+                <div class="wave-bar" style="height:8px; animation-delay:0.9s"></div>
+                <div class="wave-bar" style="height:14px; animation-delay:1s"></div>
+                <div class="wave-bar" style="height:6px; animation-delay:1.1s"></div>
+              </div>
+              <div class="wave-dur">0:47</div>
+            </div>
+            <div class="memory-card">
+              <div class="mem-avatar warm">DA</div>
+              <div class="mem-content">
+                <div class="mem-name">Dad · Mar 3</div>
+                <div class="mem-text">"The summer we drove across the country — you were five, and you asked why the sky was so big..."</div>
+                <div class="mem-time">4 min 12 sec · Story</div>
+              </div>
+            </div>
+            <div class="memory-card">
+              <div class="mem-avatar blue">MJ</div>
+              <div class="mem-content">
+                <div class="mem-name">Mom · Apr 18</div>
+                <div class="mem-text">"I still remember the smell of your grandmother's kitchen on Sunday mornings..."</div>
+                <div class="mem-time">1 min 58 sec · Voice memory</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right float -->
+    <div class="float-card float-card-2">
+      <div class="float-label">Family members</div>
+      <div class="float-value">8</div>
+      <span class="float-tag">All connected</span>
+    </div>
+
+    <!-- Bottom left float -->
+    <div class="float-card float-card-3">
+      <div class="float-label">AI Story generated</div>
+      <div class="float-value">✓ Done</div>
+      <span class="float-tag">Grandma Alice</span>
+    </div>
+  </div>
+</section>
+
+<!-- WHY -->
+<section class="why">
+  <div class="container">
+    <div class="section-tag">Why it matters</div>
+    <div class="why-grid">
+      <div>
+        <h2 class="section-title">Stories disappear every day. <em>We're losing what matters.</em></h2>
+        <p class="section-sub">The voice of a grandmother. The laugh of a father. The bedtime stories no one thought to record. Technology has made everything shareable — except the things that matter most.</p>
+        <div class="why-points" style="margin-top: 2.5rem;">
+          <div class="why-point reveal">
+            <div class="why-point-icon">
+              <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </div>
+            <div>
+              <h4>Private by design</h4>
+              <p>Your family's stories stay with your family. End-to-end encrypted, always.</p>
+            </div>
+          </div>
+          <div class="why-point reveal reveal-delay-1">
+            <div class="why-point-icon">
+              <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            </div>
+            <div>
+              <h4>Capture authentic voices</h4>
+              <p>Record directly over WhatsApp, no app needed. The most natural storytelling experience.</p>
+            </div>
+          </div>
+          <div class="why-point reveal reveal-delay-2">
+            <div class="why-point-icon">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            </div>
+            <div>
+              <h4>Preserved forever</h4>
+              <p>Redundant cloud storage ensures memories are never lost, even generations from now.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="reveal">
+        <div class="why-stat-grid">
+          <div class="why-stat">
+            <div class="why-stat-num">73%</div>
+            <div class="why-stat-label">of families regret not recording a loved one's stories before they passed</div>
+          </div>
+          <div class="why-stat">
+            <div class="why-stat-num">4.2B</div>
+            <div class="why-stat-label">WhatsApp users — zero tools built to preserve what they share</div>
+          </div>
+          <div class="why-stat">
+            <div class="why-stat-num">3×</div>
+            <div class="why-stat-label">more emotional recall from voice vs reading text alone</div>
+          </div>
+          <div class="why-stat" style="background: var(--accent); ">
+            <div class="why-stat-num" style="color:#fff;">∞</div>
+            <div class="why-stat-label" style="color:rgba(255,255,255,0.7);">Years your family's voice will live on with MemoryLane</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how" id="how">
+  <div class="container">
+    <div class="section-tag" style="justify-content: center;">The process</div>
+    <h2 class="section-title" style="margin: 0 auto; text-align: center;">How it works — <em>beautifully simple.</em></h2>
+    <p class="section-sub" style="text-align: center; margin: 1rem auto 0;">No apps to install. No complicated setup. Just send a WhatsApp message and your family's story begins.</p>
+    <div class="how-steps">
+      <div class="how-step reveal">
+        <div class="how-step-num">
+          <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        </div>
+        <h3>Create your family</h3>
+        <p>Set up your private family space in seconds. Invite members via a simple link.</p>
+      </div>
+      <div class="how-step reveal reveal-delay-1">
+        <div class="how-step-num">
+          <svg viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+        </div>
+        <h3>Record memories</h3>
+        <p>Anyone can record voice notes directly via WhatsApp — exactly as they naturally would.</p>
+      </div>
+      <div class="how-step reveal reveal-delay-2">
+        <div class="how-step-num">
+          <svg viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        </div>
+        <h3>AI creates the story</h3>
+        <p>Our AI transcribes, organizes, and weaves recordings into beautiful family narratives.</p>
+      </div>
+      <div class="how-step reveal reveal-delay-3">
+        <div class="how-step-num">
+          <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </div>
+        <h3>Share with family</h3>
+        <p>A private, living timeline that every family member can access and contribute to forever.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="features" id="features">
+  <div class="container">
+    <div class="section-tag">Everything included</div>
+    <h2 class="section-title">Built for families. <em>Not for the tech-savvy.</em></h2>
+    <p class="section-sub">Every feature is designed so even your grandmother can contribute her most precious stories.</p>
+    <div class="features-grid">
+      <div class="feature-card reveal">
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+        </div>
+        <h3>Voice Recording</h3>
+        <p>Crystal-clear voice capture directly through WhatsApp. No new app, no friction — just natural storytelling.</p>
+      </div>
+      <div class="feature-card featured reveal reveal-delay-1">
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        </div>
+        <h3>AI Story Creation</h3>
+        <p>Our AI listens, transcribes, and transforms scattered voice notes into coherent, emotional family narratives.</p>
+      </div>
+      <div class="feature-card reveal reveal-delay-2">
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+        </div>
+        <h3>Family Timeline</h3>
+        <p>A chronological, private feed of every memory shared. Organized automatically so nothing gets lost.</p>
+      </div>
+      <div class="feature-card reveal reveal-delay-1">
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+        </div>
+        <h3>Memory Collections</h3>
+        <p>Group memories by person, event, or era. Find "Grandma's childhood" or "Our first home" instantly.</p>
+      </div>
+      <div class="feature-card reveal reveal-delay-2">
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        </div>
+        <h3>Private & Secure</h3>
+        <p>End-to-end encrypted. Your family's stories are only visible to people you explicitly invite. Always.</p>
+      </div>
+      <div class="feature-card reveal reveal-delay-3">
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </div>
+        <h3>Share with Family</h3>
+        <p>Invite up to 50 family members. Everyone can listen, react, and add their own chapters to the story.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SHOWCASE -->
+<section class="showcase">
+  <div class="container">
+    <div class="section-tag">Product experience</div>
+    <div class="showcase-layout">
+      <div>
+        <h2 class="section-title" style="max-width: 500px;">Your private <em>family timeline.</em></h2>
+        <p class="section-sub" style="margin-bottom: 3rem;">Every voice note, story, and memory — organized automatically into a beautiful living archive your family will treasure for generations.</p>
+        <div class="showcase-points">
+          <div class="showcase-point reveal">
+            <div class="sp-icon">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            </div>
+            <div class="sp-content">
+              <h4>Chronological, automatic</h4>
+              <p>Memories are sorted and dated automatically. No manual organization needed from anyone.</p>
+            </div>
+          </div>
+          <div class="showcase-point reveal reveal-delay-1">
+            <div class="sp-icon">
+              <svg viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            </div>
+            <div class="sp-content">
+              <h4>AI-powered insights</h4>
+              <p>Discover patterns and themes across stories. "Grandma mentions Paris 7 times — explore that era."</p>
+            </div>
+          </div>
+          <div class="showcase-point reveal reveal-delay-2">
+            <div class="sp-icon">
+              <svg viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+            </div>
+            <div class="sp-content">
+              <h4>Downloadable memory books</h4>
+              <p>Export a beautifully formatted PDF book of your family's complete story — a physical heirloom.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="reveal">
+        <div class="timeline-ui">
+          <div class="timeline-header">
+            <span class="timeline-title-text">Johnson Family · Timeline</span>
+            <span class="tl-badge">247 memories</span>
+          </div>
+          <div class="tl-entry">
+            <div class="tl-dot g">MA</div>
+            <div class="tl-line"></div>
+            <div class="tl-content">
+              <div class="tl-meta">Grandma Alice · January 12, 1952</div>
+              <div class="tl-text">"We didn't have much, but we had each other. Every Sunday, Papa would bring home one orange..."</div>
+              <span class="tl-type">voice memory · 2m 34s</span>
+            </div>
+          </div>
+          <div class="tl-entry">
+            <div class="tl-dot w">DA</div>
+            <div class="tl-line"></div>
+            <div class="tl-content">
+              <div class="tl-meta">Dad · June 8, 1978</div>
+              <div class="tl-text">"The summer of '78 — we drove to the coast in that old green Ford, no AC, and we sang the whole way..."</div>
+              <span class="tl-type">AI story · expanded</span>
+            </div>
+          </div>
+          <div class="tl-entry" style="margin-bottom: 0;">
+            <div class="tl-dot b">MJ</div>
+            <div class="tl-content">
+              <div class="tl-meta">Mom · March 21, 1995</div>
+              <div class="tl-text">"The night you were born, there was a thunderstorm. We didn't know if we'd make it in time..."</div>
+              <span class="tl-type">voice memory · 4m 12s</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="testimonials">
+  <div class="container">
+    <div class="testi-header">
+      <div class="section-tag" style="justify-content: center;">Loved by families</div>
+      <h2 class="section-title" style="margin: 0 auto; text-align: center; max-width: 600px;">Families everywhere are <em>preserving what matters.</em></h2>
+    </div>
+    <div class="testi-grid">
+      <div class="testi-card reveal">
+        <div class="testi-stars">
+          <div class="star"></div><div class="star"></div><div class="star"></div><div class="star"></div><div class="star"></div>
+        </div>
+        <p class="testi-quote">"My grandmother passed last spring. The voice memories we recorded with MemoryLane are the most precious things we own now. Hearing her laugh again — I can't put it into words."</p>
+        <div class="testi-author">
+          <div class="testi-avatar av-g">SR</div>
+          <div>
+            <div class="testi-name">Sarah R.</div>
+            <div class="testi-role">Mother of three, Manchester</div>
+          </div>
+        </div>
+      </div>
+      <div class="testi-card reveal reveal-delay-1">
+        <div class="testi-stars">
+          <div class="star"></div><div class="star"></div><div class="star"></div><div class="star"></div><div class="star"></div>
+        </div>
+        <p class="testi-quote">"I was skeptical — my dad is 84 and barely uses his phone. But he sends voice notes to MemoryLane every week now. He says it feels like talking to a friend. We've collected 80+ memories."</p>
+        <div class="testi-author">
+          <div class="testi-avatar av-b">JK</div>
+          <div>
+            <div class="testi-name">James K.</div>
+            <div class="testi-role">Son & caregiver, Toronto</div>
+          </div>
+        </div>
+      </div>
+      <div class="testi-card reveal reveal-delay-2">
+        <div class="testi-stars">
+          <div class="star"></div><div class="star"></div><div class="star"></div><div class="star"></div><div class="star"></div>
+        </div>
+        <p class="testi-quote">"The AI story feature turned my mother's scattered voice notes into something that reads like a memoir. We printed it as a book for her 75th birthday. She cried. We all cried."</p>
+        <div class="testi-author">
+          <div class="testi-avatar av-w">PM</div>
+          <div>
+            <div class="testi-name">Priya M.</div>
+            <div class="testi-role">Daughter, Sydney</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="pricing" id="pricing">
+  <div class="container">
+    <div class="pricing-header">
+      <div class="section-tag" style="justify-content: center;">Simple pricing</div>
+      <h2 class="section-title" style="margin: 0 auto; text-align: center; max-width: 600px;">One price, <em>unlimited memories.</em></h2>
+      <p class="section-sub" style="text-align: center; margin: 1rem auto 0;">Start free. No credit card required. Cancel any time. Your memories are always yours.</p>
+    </div>
+    <div class="pricing-grid">
+      <div class="pricing-card reveal">
+        <div class="pricing-tier">Free</div>
+        <div class="pricing-price">
+          <span class="price-num">$0</span>
+          <span class="price-per">forever</span>
+        </div>
+        <p class="pricing-desc">Perfect for getting started and experiencing the magic of preserved memories.</p>
+        <ul class="pricing-features">
+          <li>Up to 20 voice memories</li>
+          <li>3 family members</li>
+          <li>Basic timeline view</li>
+          <li>30-day storage</li>
+        </ul>
+        <a href="#" class="btn-pricing btn-pricing-outline">Get started free</a>
+      </div>
+      <div class="pricing-card popular reveal reveal-delay-1">
+        <span class="popular-tag">Most popular</span>
+        <div class="pricing-tier">Family</div>
+        <div class="pricing-price">
+          <span class="price-num">$8</span>
+          <span class="price-per">/ month</span>
+        </div>
+        <p class="pricing-desc">Everything your family needs to capture and preserve a lifetime of stories.</p>
+        <ul class="pricing-features">
+          <li>Unlimited voice memories</li>
+          <li>Up to 20 family members</li>
+          <li>AI story creation</li>
+          <li>Lifetime cloud storage</li>
+          <li>Memory collections</li>
+          <li>PDF memory book export</li>
+        </ul>
+        <a href="#" class="btn-pricing btn-pricing-filled">Start free trial</a>
+      </div>
+      <div class="pricing-card reveal reveal-delay-2">
+        <div class="pricing-tier">Legacy</div>
+        <div class="pricing-price">
+          <span class="price-num">$19</span>
+          <span class="price-per">/ month</span>
+        </div>
+        <p class="pricing-desc">For large families and those who want the ultimate memory preservation experience.</p>
+        <ul class="pricing-features">
+          <li>Unlimited everything</li>
+          <li>Up to 50 family members</li>
+          <li>Priority AI processing</li>
+          <li>Custom memory books</li>
+          <li>Dedicated family archivist</li>
+          <li>Inheritance transfer</li>
+        </ul>
+        <a href="#" class="btn-pricing btn-pricing-outline">Get Legacy</a>
+      </div>
+    </div>
+    <p style="text-align:center; margin-top:2rem; font-size:0.8rem; color: var(--text-light);">All plans include end-to-end encryption · Cancel anytime · No hidden fees</p>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="faq" id="faq">
+  <div class="container">
+    <div class="faq-header">
+      <div class="section-tag" style="justify-content: center;">Questions answered</div>
+      <h2 class="section-title" style="margin: 0 auto; text-align: center; max-width: 500px;">No tech jargon. <em>Just clarity.</em></h2>
+    </div>
+    <div class="faq-list">
+      <div class="faq-item">
+        <button class="faq-question" onclick="toggleFaq(this)">
+          Do I need to download an app?
+          <svg class="faq-chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="faq-answer">
+          <p>No. MemoryLane works entirely through WhatsApp — the app your family already uses. Simply connect your WhatsApp to your MemoryLane account and start sending voice notes to a dedicated number. No new apps, no learning curve.</p>
+        </div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-question" onclick="toggleFaq(this)">
+          Is my family's data private?
+          <svg class="faq-chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="faq-answer">
+          <p>Absolutely. All voice memories and transcriptions are end-to-end encrypted. Only people you explicitly invite can access your family's content. We never sell your data, use it for training, or share it with third parties. Your family's stories belong entirely to your family.</p>
+        </div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-question" onclick="toggleFaq(this)">
+          What happens to my memories if I cancel?
+          <svg class="faq-chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="faq-answer">
+          <p>Your memories are always yours. If you cancel, you have 90 days to export everything — including audio files, transcriptions, and your AI-generated stories — in standard formats. We will never delete your data without extensive notice and multiple export opportunities.</p>
+        </div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-question" onclick="toggleFaq(this)">
+          How does the AI story creation work?
+          <svg class="faq-chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="faq-answer">
+          <p>When a family member records a voice note, our AI transcribes it, identifies themes and time periods, and — if you enable it — crafts a beautifully written narrative that preserves the essence of what was said. You always get the original audio too. The AI enhances, it never replaces.</p>
+        </div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-question" onclick="toggleFaq(this)">
+          Can elderly family members use this?
+          <svg class="faq-chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="faq-answer">
+          <p>That's exactly who we designed it for. If they already use WhatsApp, they can contribute memories with zero additional learning. They simply send a voice note — exactly as they already do with friends and family. That's the entire process for them.</p>
+        </div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-question" onclick="toggleFaq(this)">
+          Can I share with the whole family?
+          <svg class="faq-chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="faq-answer">
+          <p>Yes. The Family plan supports up to 20 members and Legacy supports 50. Share via a private invite link. Family members can listen to any shared memory, react, leave comments, and record their own additions to the story.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TRUST -->
+<section class="trust">
+  <div class="container">
+    <div class="section-tag">Your trust matters</div>
+    <h2 class="section-title">More than <em>anything.</em></h2>
+    <div class="trust-grid">
+      <div class="trust-item reveal">
+        <div class="trust-icon">
+          <svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        </div>
+        <h4>End-to-end encryption</h4>
+        <p>All voice memories and personal data are encrypted in transit and at rest using AES-256.</p>
+      </div>
+      <div class="trust-item reveal reveal-delay-1">
+        <div class="trust-icon">
+          <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </div>
+        <h4>GDPR compliant</h4>
+        <p>Full compliance with international privacy regulations. You own your data, period.</p>
+      </div>
+      <div class="trust-item reveal reveal-delay-2">
+        <div class="trust-icon">
+          <svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+        </div>
+        <h4>Redundant cloud storage</h4>
+        <p>Memories backed up across multiple geographic regions. Zero single points of failure.</p>
+      </div>
+      <div class="trust-item reveal reveal-delay-3">
+        <div class="trust-icon">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        </div>
+        <h4>No AI training on your data</h4>
+        <p>Your family's stories are never used to train our models. What's private stays private.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WAITLIST -->
+<section class="waitlist" id="waitlist">
+  <div class="container">
+    <div class="waitlist-inner reveal">
+      <div class="waitlist-left">
+        <div class="section-tag">Early access</div>
+        <h2 class="section-title" style="max-width:480px;">Join the waitlist. <em>Be first to preserve.</em></h2>
+        <p class="section-sub" style="margin-top:1rem;">We're opening MemoryLane to a small group of families first. Get early access, a lifetime discount, and help shape the product with your feedback.</p>
+        <div class="waitlist-perks">
+          <div class="waitlist-perk">
+            <div class="wp-dot"></div>
+            <span>50% off your first year — locked in forever</span>
+          </div>
+          <div class="waitlist-perk">
+            <div class="wp-dot"></div>
+            <span>Priority onboarding with our team</span>
+          </div>
+          <div class="waitlist-perk">
+            <div class="wp-dot"></div>
+            <span>Shape features before public launch</span>
+          </div>
+          <div class="waitlist-perk">
+            <div class="wp-dot"></div>
+            <span>Exclusive founding family badge</span>
+          </div>
+        </div>
+        <div class="waitlist-count">
+          <div class="wc-avatars">
+            <div class="wc-av" style="background:#3D5A3E;">S</div>
+            <div class="wc-av" style="background:#4A6B8A;">J</div>
+            <div class="wc-av" style="background:#8A5A3E;">P</div>
+            <div class="wc-av" style="background:#6A5A8A;">M</div>
+          </div>
+          <span class="wc-text"><strong>240+ families</strong> already on the waitlist</span>
+        </div>
+      </div>
+      <div class="waitlist-right">
+        <div class="form-card">
+          <div class="form-card-header">
+            <div class="form-card-dot"></div>
+            <span>Reserve your spot</span>
+          </div>
+          <iframe
+            src="https://docs.google.com/forms/d/e/1FAIpQLSetW4185KlGhJkgBzYOEvwwow2-ejcfz5YfEMcL-vtok3VR4g/viewform?embedded=true"
+            width="100%"
+            height="560"
+            frameborder="0"
+            marginheight="0"
+            marginwidth="0"
+            style="border:none; border-radius:12px; display:block;"
+          >Loading…</iframe>
+          <p class="form-note">🔒 Your information is private and never shared.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FINAL CTA -->
+<section class="cta-final">
+  <div class="container">
+    <div class="section-tag" style="justify-content: center;">Start today</div>
+    <h2 class="cta-title">Start preserving your<br>family's stories <em>today.</em></h2>
+    <p class="cta-sub">Every day without MemoryLane is a story that could be lost. Your family's voice deserves to last forever.</p>
+    <a href="#pricing" class="btn-cta-final">
+      Preserve My Family's Stories
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+    </a>
+    <p class="cta-note">Free forever plan · No credit card required · Setup in 2 minutes</p>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <a href="#" class="footer-logo">
+        <span class="footer-logo-dot"></span>
+        MemoryLane
+      </a>
+      <p>Preserve the voices you never want to forget. AI-powered family memory preservation, built with love and the deepest respect for what matters most.</p>
+    </div>
+    <div class="footer-col">
+      <h5>Product</h5>
+      <ul>
+        <li><a href="#">How it works</a></li>
+        <li><a href="#">Features</a></li>
+        <li><a href="#">Pricing</a></li>
+        <li><a href="#">Memory books</a></li>
+        <li><a href="#">WhatsApp integration</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h5>Company</h5>
+      <ul>
+        <li><a href="#">About us</a></li>
+        <li><a href="#">Our story</a></li>
+        <li><a href="#">Blog</a></li>
+        <li><a href="#">Careers</a></li>
+        <li><a href="#">Contact</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h5>Legal</h5>
+      <ul>
+        <li><a href="#">Privacy policy</a></li>
+        <li><a href="#">Terms of service</a></li>
+        <li><a href="#">Security</a></li>
+        <li><a href="#">GDPR</a></li>
+        <li><a href="#">Cookie policy</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p class="footer-copy">© 2024 MemoryLane. All rights reserved. Made with care for families everywhere.</p>
+    <div class="footer-socials">
+      <a href="#" aria-label="Twitter">𝕏</a>
+      <a href="#" aria-label="Instagram">ig</a>
+      <a href="#" aria-label="LinkedIn">in</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Nav scroll
+  const navbar = document.getElementById('navbar');
+  window.addEventListener('scroll', () => {
+    navbar.classList.toggle('scrolled', window.scrollY > 20);
+  });
+
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+  reveals.forEach(el => observer.observe(el));
+
+  // FAQ accordion
+  function toggleFaq(btn) {
+    const item = btn.closest('.faq-item');
+    const isOpen = item.classList.contains('open');
+    document.querySelectorAll('.faq-item.open').forEach(i => i.classList.remove('open'));
+    if (!isOpen) item.classList.add('open');
+  }
+
+  // Wave bars random heights for liveliness
+  document.querySelectorAll('.wave-bar').forEach((bar, i) => {
+    const heights = [8,12,18,6,14,20,10,16,8,14,6,18];
+    bar.style.height = heights[i % heights.length] + 'px';
+  });
+</script>
+</body>
+</html>
